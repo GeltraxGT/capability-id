@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapabilityID — passwordless identity, attenuable capabilities</title>
+<meta name="description" content="Interactive research-toy demo: identity is a keypair, login is a signed challenge, authorisation is an attenuable capability token.">
+<link rel="stylesheet" href="capability.css">
+</head>
+<body>
+<header class="site-header">
+  <p class="eyebrow">Crazy Concepts · Future Stack</p>
+  <h1>CapabilityID</h1>
+  <p class="lede">Identity is a keypair. Login is a signed challenge.
+  Authorisation is a capability token you can only ever <em>narrow</em> —
+  no passwords, no central identity provider.</p>
+  <p class="honest" role="note"><strong>Honest label:</strong> research toy.
+  The secp256k1 Schnorr crypto below is real and follows the spec, but it is
+  reference code — <strong>not constant-time</strong> and not audited.
+  Private keys exist only in this page's memory and vanish on reload.
+  Nothing leaves your browser; there is no server and no IdP.</p>
+</header>
+
+<main>
+  <p id="loading" class="loading" role="status">Loading demo…</p>
+  <noscript><p class="honest">This demo needs JavaScript: the cryptography
+  runs locally in your browser.</p></noscript>
+
+  <div class="toolbar">
+    <button id="reset-btn" type="button">↺ Reset demo</button>
+    <p id="flow-status" class="flow-status" aria-live="polite">Step 1 of 6: create an identity.</p>
+  </div>
+
+  <section class="step" id="step1" aria-labelledby="step1-heading">
+    <h2 id="step1-heading"><span class="step-num" aria-hidden="true">1</span> Create identity</h2>
+    <p>Generate a secp256k1 keypair in page memory. Your identity id
+    (<code>cid</code>) is derived from the public key — no account, no password.</p>
+    <button id="step1-btn" type="button">Create identity</button>
+    <div id="step1-output" class="output" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="step2" aria-labelledby="step2-heading">
+    <h2 id="step2-heading"><span class="step-num" aria-hidden="true">2</span> Login challenge</h2>
+    <p>A simulated server (<code>api.example</code>, in this page) issues a
+    one-time nonce challenge. You sign it; the server verifies the signature
+    against your public key. Then try tampering with it.</p>
+    <button id="step2-btn" type="button" disabled>Sign login challenge</button>
+    <button id="tamper-btn" type="button" disabled>Tamper with challenge</button>
+    <div id="step2-output" class="output" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="step3" aria-labelledby="step3-heading">
+    <h2 id="step3-heading"><span class="step-num" aria-hidden="true">3</span> Issuer grants a capability</h2>
+    <p>A second keypair, the issuer <code>api.example</code>, grants you a
+    signed capability token: scope <code>read:docs</code> +
+    <code>write:docs</code>, expiring in 1 hour.</p>
+    <button id="step3-btn" type="button" disabled>Issue capability token</button>
+    <div id="step3-output" class="output" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="step4" aria-labelledby="step4-heading">
+    <h2 id="step4-heading"><span class="step-num" aria-hidden="true">4</span> Attenuate &amp; delegate</h2>
+    <p>Delegate to a third identity, but narrower: only
+    <code>read:docs</code>, only 10 minutes. Attenuation can never widen —
+    try it and watch it get rejected.</p>
+    <button id="step4-btn" type="button" disabled>Attenuate &amp; delegate</button>
+    <button id="widen-btn" type="button" disabled>Try widening to write:admin</button>
+    <div id="step4-output" class="output" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="step5" aria-labelledby="step5-heading">
+    <h2 id="step5-heading"><span class="step-num" aria-hidden="true">5</span> Use the token</h2>
+    <p>The delegate proves possession of its key (proof-of-possession
+    signature over the request) and the verifier checks the whole chain:
+    signatures, scope narrowing, and expiry.</p>
+    <button id="step5-btn" type="button" disabled>Use token (proof of possession)</button>
+    <div id="step5-output" class="output" aria-live="polite"></div>
+  </section>
+
+  <section class="step" id="step6" aria-labelledby="step6-heading">
+    <h2 id="step6-heading"><span class="step-num" aria-hidden="true">6</span> Revoke &amp; gossip</h2>
+    <p>The issuer publishes a signed revocation notice for the token. It
+    spreads by gossip (set union by token id) — and verification now fails.</p>
+    <button id="step6-btn" type="button" disabled>Revoke token</button>
+    <div id="step6-output" class="output" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Spec: <a href="../SPEC.md">SPEC.md</a> ·
+  Source: <a href="https://github.com/GeltraxGT/capability-id">github.com/GeltraxGT/capability-id</a></p>
+  <p>Reference crypto, not constant-time. Keys live in page memory only.</p>
+</footer>
+
+<script src="capability.js"></script>
+</body>
+</html>
